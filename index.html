@@ -35,6 +35,11 @@
     button.start { background: #00c853; border-color: #b9f6ca; color: #081c10; padding: 7px 14px; font-size: 13px; }
     button.secret { background: #6a1b9a; border-color: #ea80fc; }
 
+    #errMsg {
+      display: none; background: #b71c1c; color: #fff;
+      padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    }
+
     .slots { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
     .slot {
       padding: 5px 9px; border-radius: 7px; background: rgba(255,255,255,0.08);
@@ -114,12 +119,13 @@
     <div class="top-row">
       <h1>DBZ Proto 3D (1v1 / 2v2)</h1>
       <div class="btn-row">
-        <button id="mode1v1" class="active">1v1</button>
-        <button id="mode2v2">2v2 (+IA)</button>
-        <button id="unlockBtn" class="secret">Desbloquear 5 ocultos</button>
-        <button id="startBtn" class="start">¡PELEAR!</button>
+        <button id="mode1v1" type="button" class="active">1v1</button>
+        <button id="mode2v2" type="button">2v2 (+IA)</button>
+        <button id="unlockBtn" type="button" class="secret">Desbloquear 5 ocultos</button>
+        <button id="startBtn" type="button" class="start">¡PELEAR!</button>
       </div>
     </div>
+    <div id="errMsg"></div>
     <div id="slots" class="slots"></div>
     <div id="rosterGrid"></div>
   </div>
@@ -128,7 +134,7 @@
     <div id="teamBlue" class="team-bars"></div>
     <div id="teamRed" class="team-bars"></div>
   </div>
-  <button id="exitBtn">Menú</button>
+  <button id="exitBtn" type="button">Menú</button>
 
   <div id="controls">
     <div id="joyZone"><div id="joyKnob"></div></div>
@@ -145,16 +151,22 @@
   <div id="result">
     <h2 id="resultText">¡Victoria!</h2>
     <div class="btn-row">
-      <button id="rematchBtn" class="start">Revancha</button>
-      <button id="backMenuBtn">Elegir personajes</button>
+      <button id="rematchBtn" type="button" class="start">Revancha</button>
+      <button id="backMenuBtn" type="button">Elegir personajes</button>
     </div>
   </div>
 
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+
+    const showErr = (msg) => {
+      const el = document.getElementById("errMsg");
+      el.textContent = msg;
+      el.style.display = "block";
+    };
 
     const ROSTER = [
       { id: "goku_ssj2", name: "Son Goku (SSJ2)", aura: 0xffd54f, suit: 0xff6d00, hp: 100, speed: 1.05, beam: 0x4fc3f7, locked: false },
@@ -241,38 +253,61 @@
     };
     renderMenu();
 
-    const canvas = document.getElementById("game");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    let engine = null;
+    function initEngine() {
+      if (engine) return engine;
+      if (typeof THREE === "undefined") {
+        showErr("No cargó Three.js. Revisá tu conexión y recargá la página.");
+        return null;
+      }
+      try {
+        const canvas = document.getElementById("game");
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x6ec6ff);
-    scene.fog = new THREE.Fog(0x81d4fa, 45, 130);
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x6ec6ff);
+        scene.fog = new THREE.Fog(0x81d4fa, 45, 130);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8d6e63, 1.15));
-    const sun = new THREE.DirectionalLight(0xfff8e1, 1.1);
-    sun.position.set(20, 40, 20);
-    scene.add(sun);
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x8d6e63, 1.15));
+        const sun = new THREE.DirectionalLight(0xfff8e1, 1.1);
+        sun.position.set(20, 40, 20);
+        scene.add(sun);
 
-    const ground = new THREE.Mesh(
-      new THREE.CylinderGeometry(42, 46, 2, 32),
-      new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9 })
-    );
-    ground.position.y = -1;
-    scene.add(ground);
+        const ground = new THREE.Mesh(
+          new THREE.CylinderGeometry(42, 46, 2, 32),
+          new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9 })
+        );
+        ground.position.y = -1;
+        scene.add(ground);
 
-    const pillars = [];
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * Math.PI * 2;
-      const p = new THREE.Mesh(
-        new THREE.BoxGeometry(2.8, 9, 2.8),
-        new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 })
-      );
-      p.position.set(Math.cos(ang) * 22, 4.5, Math.sin(ang) * 22);
-      scene.add(p);
-      pillars.push(p);
+        const pillars = [];
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const p = new THREE.Mesh(
+            new THREE.BoxGeometry(2.8, 9, 2.8),
+            new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 })
+          );
+          p.position.set(Math.cos(ang) * 22, 4.5, Math.sin(ang) * 22);
+          scene.add(p);
+          pillars.push(p);
+        }
+
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        engine = { renderer, scene, camera, pillars };
+        requestAnimationFrame(loop);
+        return engine;
+      } catch (err) {
+        showErr("Error al iniciar 3D: " + err.message);
+        return null;
+      }
     }
 
     let fighters = [];
@@ -285,24 +320,24 @@
     function makeFighter(data, team, isPlayer, x, z) {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.65, 1.3, 6, 12),
+        new THREE.CylinderGeometry(0.55, 0.65, 1.8, 12),
         new THREE.MeshStandardMaterial({ color: data.suit, roughness: 0.45 })
       );
-      body.position.y = 1.3;
+      body.position.y = 1.1;
       group.add(body);
 
       const head = new THREE.Mesh(
         new THREE.SphereGeometry(0.45, 12, 12),
         new THREE.MeshStandardMaterial({ color: 0xffdbac })
       );
-      head.position.y = 2.45;
+      head.position.y = 2.4;
       group.add(head);
 
       const hair = new THREE.Mesh(
         new THREE.ConeGeometry(0.55, 0.7, 6),
         new THREE.MeshStandardMaterial({ color: data.aura, emissive: data.aura, emissiveIntensity: 0.25 })
       );
-      hair.position.y = 2.95;
+      hair.position.y = 2.9;
       group.add(hair);
 
       const aura = new THREE.Mesh(
@@ -313,7 +348,7 @@
       group.add(aura);
 
       group.position.set(x, 0, z);
-      scene.add(group);
+      engine.scene.add(group);
 
       return {
         data, team, isPlayer, group, aura,
@@ -324,7 +359,7 @@
 
     function spawnBlast(from, to, isBeam) {
       const cost = isBeam ? 35 : 10;
-      if (!from.alive || !to || !to.alive || from.ki < cost) return;
+      if (!from || !from.alive || !to || !to.alive || from.ki < cost) return;
       from.ki = Math.max(0, from.ki - cost);
       const mesh = new THREE.Mesh(
         new THREE.SphereGeometry(isBeam ? 0.95 : 0.36, 10, 10),
@@ -332,7 +367,7 @@
       );
       mesh.position.copy(from.group.position).add(new THREE.Vector3(0, 1.5, 0));
       const dir = new THREE.Vector3().subVectors(to.group.position, from.group.position).setY(0).normalize();
-      scene.add(mesh);
+      engine.scene.add(mesh);
       blasts.push({
         mesh, dir, team: from.team,
         speed: isBeam ? 34 : 24,
@@ -343,7 +378,7 @@
     }
 
     function doPunch(from, to) {
-      if (!from.alive || !to || !to.alive || from.cooldown > 0) return;
+      if (!from || !from.alive || !to || !to.alive || from.cooldown > 0) return;
       from.cooldown = 0.42;
       if (from.group.position.distanceTo(to.group.position) <= 4.3) {
         to.hp = Math.max(0, to.hp - 8);
@@ -354,11 +389,12 @@
     }
 
     function startMatch() {
-      fighters.forEach((f) => scene.remove(f.group));
-      blasts.forEach((b) => scene.remove(b.mesh));
+      if (!initEngine()) return;
+      fighters.forEach((f) => engine.scene.remove(f.group));
+      blasts.forEach((b) => engine.scene.remove(b.mesh));
       fighters = [];
       blasts = [];
-      pillars.forEach((p) => { p.visible = true; });
+      engine.pillars.forEach((p) => { p.visible = true; });
 
       fighters.push(makeFighter(picks[0], 0, true, -6, 8));
       fighters.push(makeFighter(picks[1], 1, false, 6, -8));
@@ -377,6 +413,19 @@
       document.getElementById("btnTarget").style.display = mode === "2v2" ? "flex" : "none";
       updateHud();
     }
+
+    document.getElementById("startBtn").onclick = startMatch;
+    document.getElementById("rematchBtn").onclick = startMatch;
+    const goMenu = () => {
+      running = false;
+      document.getElementById("hud").style.display = "none";
+      document.getElementById("controls").style.display = "none";
+      document.getElementById("exitBtn").style.display = "none";
+      document.getElementById("result").style.display = "none";
+      document.getElementById("menu").style.display = "flex";
+    };
+    document.getElementById("exitBtn").onclick = goMenu;
+    document.getElementById("backMenuBtn").onclick = goMenu;
 
     const getEnemies = (team) => fighters.filter((f) => f.team !== team && f.alive);
     const getPlayerTarget = () => {
@@ -442,22 +491,10 @@
     chargeBtn.addEventListener("touchend", () => { charging = false; });
     document.getElementById("btnTarget").addEventListener("touchstart", (e) => { e.preventDefault(); targetIdx++; });
 
-    document.getElementById("startBtn").onclick = startMatch;
-    document.getElementById("rematchBtn").onclick = startMatch;
-    const goMenu = () => {
-      running = false;
-      document.getElementById("hud").style.display = "none";
-      document.getElementById("controls").style.display = "none";
-      document.getElementById("exitBtn").style.display = "none";
-      document.getElementById("result").style.display = "none";
-      document.getElementById("menu").style.display = "flex";
-    };
-    document.getElementById("exitBtn").onclick = goMenu;
-    document.getElementById("backMenuBtn").onclick = goMenu;
-
     let last = performance.now();
     function loop(now) {
       requestAnimationFrame(loop);
+      if (!engine) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
@@ -480,8 +517,8 @@
           }
 
           const camPos = player.group.position.clone().addScaledVector(forward, -8.5).add(new THREE.Vector3(0, 4.6, 0));
-          camera.position.lerp(camPos, 0.14);
-          camera.lookAt(target.group.position.x, 1.8, target.group.position.z);
+          engine.camera.position.lerp(camPos, 0.14);
+          engine.camera.lookAt(target.group.position.x, 1.8, target.group.position.z);
         }
 
         fighters.forEach((f) => {
@@ -530,7 +567,7 @@
           b.mesh.position.addScaledVector(b.dir, b.speed * dt);
           let hit = b.life <= 0;
 
-          pillars.forEach((p) => {
+          engine.pillars.forEach((p) => {
             if (p.visible && p.position.distanceTo(b.mesh.position) < 2.2) {
               p.visible = false;
               hit = true;
@@ -548,7 +585,7 @@
           });
 
           if (hit) {
-            scene.remove(b.mesh);
+            engine.scene.remove(b.mesh);
             blasts.splice(i, 1);
           }
         }
@@ -564,15 +601,8 @@
         }
       }
 
-      renderer.render(scene, camera);
+      engine.renderer.render(engine.scene, engine.camera);
     }
-    requestAnimationFrame(loop);
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
   </script>
 </body>
 </html>
