@@ -1,130 +1,349 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>DBZ Proto 3D</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#ff6d00" />
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#ff6d00">
+
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #0b1020; color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
-    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1020;
+      color: white;
+      font-family: system-ui, sans-serif;
+    }
+
+    #game {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
     #menu {
-      position: fixed; inset: 0; z-index: 20;
-      background: linear-gradient(180deg, rgba(11,16,32,0.92), rgba(20,26,48,0.96));
-      display: flex; flex-direction: column; padding: 10px 14px; gap: 8px;
-      overflow-y: auto; touch-action: pan-y;
-    }
-    .top-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    h1 { margin: 0; font-size: 18px; color: #ffca28; letter-spacing: 0.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    button {
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
-      background: #1c2541; color: #fff; padding: 6px 10px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    button.active { background: #ff6d00; border-color: #ffd54f; color: #111; }
-    button.start { background: #00c853; border-color: #b9f6ca; color: #081c10; padding: 7px 14px; font-size: 13px; }
-    button.secret { background: #6a1b9a; border-color: #ea80fc; }
-
-    #errMsg {
-      display: none; background: #b71c1c; color: #fff;
-      padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 700;
-    }
-
-    .slots { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
-    .slot {
-      padding: 5px 9px; border-radius: 7px; background: rgba(255,255,255,0.08);
-      border: 1px solid transparent; cursor: pointer;
-    }
-    .slot.active { border-color: #ffd54f; background: rgba(255,213,79,0.2); }
-
-    #rosterGrid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-      gap: 6px; overflow-y: auto; max-height: 56vh; padding-right: 2px;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(11,16,32,.92), rgba(20,26,48,.96));
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      gap: 8px;
+      overflow-y: auto;
       touch-action: pan-y;
     }
-    .card {
-      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 8px; padding: 6px; font-size: 11px; text-align: left;
-      display: flex; align-items: center; gap: 6px; touch-action: pan-y;
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .swatch { width: 12px; height: 24px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.5); }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #ffca28;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 8px;
+      background: #1c2541;
+      color: white;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: #ff6d00;
+      border-color: #ffd54f;
+      color: #111;
+    }
+
+    button.start {
+      background: #00c853;
+      border-color: #b9f6ca;
+      color: #081c10;
+      padding: 7px 14px;
+      font-size: 13px;
+    }
+
+    button.secret {
+      background: #6a1b9a;
+      border-color: #ea80fc;
+    }
+
+    #errMsg {
+      display: none;
+      background: #b71c1c;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .slot {
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .slot.active {
+      border-color: #ffd54f;
+      background: rgba(255,213,79,.2);
+    }
+
+    #rosterGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 56vh;
+      padding-right: 2px;
+      touch-action: pan-y;
+    }
+
+    .card {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: pan-y;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 24px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.5);
+    }
 
     #hud {
-      position: fixed; top: 8px; left: 10px; right: 10px; z-index: 10;
-      display: none; justify-content: space-between; gap: 10px; pointer-events: none;
+      position: fixed;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: none;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
     }
-    .team-bars { display: flex; flex-direction: column; gap: 4px; width: 42%; max-width: 290px; }
-    .bar-box { background: rgba(0,0,0,0.55); border-radius: 6px; padding: 4px 6px; border: 1px solid rgba(255,255,255,0.18); }
-    .bar-name { font-size: 10px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 2px; }
-    .track { width: 100%; height: 7px; background: #263238; border-radius: 4px; overflow: hidden; margin-bottom: 2px; }
-    .hp-fill { height: 100%; background: #00e676; width: 100%; }
-    .hp-fill.enemy { background: #ff5252; }
-    .ki-fill { height: 5px; background: #40c4ff; width: 50%; }
 
-    #controls { position: fixed; inset: 0; z-index: 12; display: none; pointer-events: none; }
+    .team-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 42%;
+      max-width: 290px;
+    }
+
+    .bar-box {
+      background: rgba(0,0,0,.55);
+      border-radius: 6px;
+      padding: 4px 6px;
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .bar-name {
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .track {
+      width: 100%;
+      height: 7px;
+      background: #263238;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 2px;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: #00e676;
+      width: 100%;
+    }
+
+    .hp-fill.enemy {
+      background: #ff5252;
+    }
+
+    .ki-fill {
+      height: 5px;
+      background: #40c4ff;
+      width: 50%;
+    }
+
+    #controls {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      pointer-events: none;
+    }
+
     #joyZone {
-      position: absolute; left: 18px; bottom: 18px; width: 118px; height: 118px;
-      border-radius: 50%; background: rgba(255,255,255,0.1);
-      border: 2px solid rgba(255,255,255,0.28); pointer-events: auto;
-    }
-    #joyKnob {
-      position: absolute; left: 37px; top: 37px; width: 44px; height: 44px;
-      border-radius: 50%; background: rgba(255,202,40,0.85);
-      box-shadow: 0 0 10px rgba(255,202,40,0.6);
-    }
-    #actions {
-      position: absolute; right: 16px; bottom: 16px;
-      display: grid; grid-template-columns: repeat(3, 62px); gap: 8px;
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      border: 2px solid rgba(255,255,255,.28);
       pointer-events: auto;
     }
+
+    #joyKnob {
+      position: absolute;
+      left: 37px;
+      top: 37px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255,202,40,.85);
+      box-shadow: 0 0 10px rgba(255,202,40,.6);
+    }
+
+    #actions {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 62px);
+      gap: 8px;
+      pointer-events: auto;
+    }
+
     .act {
-      height: 54px; border-radius: 12px; font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; text-align: center;
-      background: rgba(20,28,54,0.78); border: 2px solid rgba(255,255,255,0.32);
+      height: 54px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(20,28,54,.78);
+      border: 2px solid rgba(255,255,255,.32);
       padding: 4px;
     }
-    .act:active { transform: scale(0.94); background: #ff6d00; color: #111; }
-    #btnBeam { border-color: #40c4ff; color: #80d8ff; }
-    #btnCharge { border-color: #ffd54f; color: #ffe082; }
-    #btnTarget { display: none; border-color: #ea80fc; color: #f3e5f5; }
+
+    .act:active {
+      transform: scale(.94);
+      background: #ff6d00;
+      color: #111;
+    }
+
+    #btnBeam {
+      border-color: #40c4ff;
+      color: #80d8ff;
+    }
+
+    #btnCharge {
+      border-color: #ffd54f;
+      color: #ffe082;
+    }
+
+    #btnTarget {
+      display: none;
+      border-color: #ea80fc;
+      color: #f3e5f5;
+    }
 
     #exitBtn {
-      position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
-      z-index: 14; display: none; padding: 4px 10px; font-size: 11px;
-      background: rgba(0,0,0,0.6);
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: none;
+      padding: 4px 10px;
+      font-size: 11px;
+      background: rgba(0,0,0,.6);
     }
 
     #result {
-      position: fixed; inset: 0; z-index: 25; display: none;
-      align-items: center; justify-content: center; flex-direction: column; gap: 12px;
-      background: rgba(8,12,24,0.84);
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(8,12,24,.84);
     }
-    #result h2 { margin: 0; font-size: 28px; color: #ffd54f; }
+
+    #result h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #ffd54f;
+    }
   </style>
 </head>
+
 <body>
+
   <canvas id="game"></canvas>
 
   <div id="menu">
     <div class="top-row">
       <h1>DBZ Proto 3D (1v1 / 2v2)</h1>
+
       <div class="btn-row">
-        <button id="mode1v1" type="button" class="active">1v1</button>
+        <button id="mode1v1" class="active" type="button">1v1</button>
         <button id="mode2v2" type="button">2v2 (+IA)</button>
-        <button id="unlockBtn" type="button" class="secret">Desbloquear 5 ocultos</button>
-        <button id="startBtn" type="button" class="start">¡PELEAR!</button>
+        <button id="unlockBtn" class="secret" type="button">Desbloquear 5 ocultos</button>
+        <button id="startBtn" class="start" type="button">¡PELEAR!</button>
       </div>
     </div>
+
     <div id="errMsg"></div>
     <div id="slots" class="slots"></div>
     <div id="rosterGrid"></div>
@@ -134,10 +353,14 @@
     <div id="teamBlue" class="team-bars"></div>
     <div id="teamRed" class="team-bars"></div>
   </div>
+
   <button id="exitBtn" type="button">Menú</button>
 
   <div id="controls">
-    <div id="joyZone"><div id="joyKnob"></div></div>
+    <div id="joyZone">
+      <div id="joyKnob"></div>
+    </div>
+
     <div id="actions">
       <div id="btnPunch" class="act">Golpe</div>
       <div id="btnBlast" class="act">Ráfaga</div>
@@ -151,15 +374,19 @@
   <div id="result">
     <h2 id="resultText">¡Victoria!</h2>
     <div class="btn-row">
-      <button id="rematchBtn" type="button" class="start">Revancha</button>
+      <button id="rematchBtn" class="start" type="button">Revancha</button>
       <button id="backMenuBtn" type="button">Elegir personajes</button>
     </div>
   </div>
 
-  <script src="https://unpkg.com"></script>
+  <!-- CARGA CORRECTA DE THREE.JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
 
     const showErr = (msg) => {
@@ -169,66 +396,80 @@
     };
 
     const ROSTER = [
-      { id: "goku_ssj2", name: "Son Goku (SSJ2)", aura: 0xffd54f, suit: 0xff6d00, hp: 100, speed: 1.05, beam: 0x4fc3f7, locked: false },
-      { id: "gohan_ssj2", name: "Son Gohan (SSJ2)", aura: 0xffe082, suit: 0x5e35b1, hp: 95, speed: 1.12, beam: 0x4fc3f7, locked: false },
-      { id: "goten_ssj", name: "Son Goten (SSJ)", aura: 0xffd54f, suit: 0xfb8c00, hp: 85, speed: 1.15, beam: 0x4fc3f7, locked: false },
-      { id: "future_trunks_ssj", name: "Trunks del Futuro (SSJ)", aura: 0xffd54f, suit: 0x3949ab, hp: 95, speed: 1.08, beam: 0xfff176, locked: false },
-      { id: "kid_trunks_ssj", name: "Trunks (SSJ)", aura: 0xffd54f, suit: 0x2e7d32, hp: 85, speed: 1.16, beam: 0xfff176, locked: false },
-      { id: "gotenks_ssj", name: "Gotenks (SSJ)", aura: 0xffee58, suit: 0x263238, hp: 95, speed: 1.18, beam: 0xffeb3b, locked: false },
-      { id: "great_saiyaman", name: "Gran Saiyaman", aura: 0xffffff, suit: 0x1b5e20, hp: 95, speed: 1.08, beam: 0xfff59d, locked: false },
-      { id: "majin_vegeta", name: "Majin Vegeta (SSJ2)", aura: 0xffd54f, suit: 0x1565c0, hp: 100, speed: 1.10, beam: 0xffee58, locked: false },
-      { id: "piccolo", name: "Piccolo", aura: 0xe8f5e9, suit: 0x4a148c, hp: 100, speed: 1.02, beam: 0xffeb3b, locked: false },
-      { id: "krillin", name: "Krilin", aura: 0xffffff, suit: 0xf57c00, hp: 85, speed: 1.06, beam: 0x4fc3f7, locked: false },
-      { id: "tien", name: "Tenshinhan", aura: 0xfff9c4, suit: 0x2e7d32, hp: 90, speed: 1.04, beam: 0xffee58, locked: false },
-      { id: "shin", name: "Shin", aura: 0xe1bee7, suit: 0x283593, hp: 90, speed: 1.06, beam: 0xce93d8, locked: false },
-      { id: "zarbon", name: "Zarbon", aura: 0x80deea, suit: 0x1e88e5, hp: 90, speed: 1.05, beam: 0x80deea, locked: false },
-      { id: "recoome", name: "Recoome", aura: 0xffab91, suit: 0x37474f, hp: 110, speed: 0.90, beam: 0xff7043, locked: false },
-      { id: "ginyu", name: "Ginyu", aura: 0xce93d8, suit: 0x6a1b9a, hp: 95, speed: 1.03, beam: 0xab47bc, locked: false },
-      { id: "frieza", name: "Freezer (Forma Original)", aura: 0xe1bee7, suit: 0xf5f5f5, hp: 95, speed: 1.14, beam: 0xba68c8, locked: false },
-      { id: "android_16", name: "Androide 16", aura: 0xa5d6a7, suit: 0x2e7d32, hp: 120, speed: 0.85, beam: 0x66bb6a, locked: false },
-      { id: "android_18", name: "Androide 18", aura: 0x90caf9, suit: 0x1976d2, hp: 95, speed: 1.10, beam: 0x42a5f5, locked: false },
-      { id: "cell", name: "Cell Perfecto", aura: 0xfff176, suit: 0x1b5e20, hp: 105, speed: 1.08, beam: 0x4fc3f7, locked: false },
-      { id: "dabura", name: "Dabra", aura: 0xff8a65, suit: 0x8e24aa, hp: 100, speed: 1.00, beam: 0xff5722, locked: false },
-      { id: "fat_buu", name: "Boo Inocente", aura: 0xf48fb1, suit: 0xf8bbd0, hp: 115, speed: 0.92, beam: 0xf06292, locked: false },
-      { id: "super_buu", name: "Boo Malvado", aura: 0xf48fb1, suit: 0xec407a, hp: 110, speed: 1.06, beam: 0xe91e63, locked: false },
-      { id: "kid_goku", name: "Son Goku (Niño)", aura: 0xffffff, suit: 0x1e88e5, hp: 85, speed: 1.12, beam: 0x4fc3f7, locked: true },
-      { id: "roshi", name: "Kame-Sen'nin", aura: 0xffffff, suit: 0xe65100, hp: 85, speed: 0.94, beam: 0x4fc3f7, locked: true },
-      { id: "mr_satan", name: "Mr. Satán", aura: 0xffe0b2, suit: 0x5d4037, hp: 80, speed: 0.96, beam: 0xffcc80, locked: true },
-      { id: "goku_ssj3", name: "Son Goku (SSJ3)", aura: 0xffd600, suit: 0xff6d00, hp: 110, speed: 1.16, beam: 0x4fc3f7, locked: true },
-      { id: "gogeta_ssj", name: "Gogeta (SSJ)", aura: 0xffea00, suit: 0x263238, hp: 115, speed: 1.20, beam: 0x80d8ff, locked: true }
+      { id:"goku_ssj2", name:"Son Goku (SSJ2)", aura:0xffd54f, suit:0xff6d00, hp:100, speed:1.05, beam:0x4fc3f7, locked:false },
+      { id:"gohan_ssj2", name:"Son Gohan (SSJ2)", aura:0xffe082, suit:0x5e35b1, hp:95, speed:1.12, beam:0x4fc3f7, locked:false },
+      { id:"goten_ssj", name:"Son Goten (SSJ)", aura:0xffd54f, suit:0xfb8c00, hp:85, speed:1.15, beam:0x4fc3f7, locked:false },
+      { id:"future_trunks_ssj", name:"Trunks del Futuro (SSJ)", aura:0xffd54f, suit:0x3949ab, hp:95, speed:1.08, beam:0xfff176, locked:false },
+      { id:"kid_trunks_ssj", name:"Trunks (SSJ)", aura:0xffd54f, suit:0x2e7d32, hp:85, speed:1.16, beam:0xfff176, locked:false },
+      { id:"gotenks_ssj", name:"Gotenks (SSJ)", aura:0xffee58, suit:0x263238, hp:95, speed:1.18, beam:0xffeb3b, locked:false },
+      { id:"great_saiyaman", name:"Gran Saiyaman", aura:0xffffff, suit:0x1b5e20, hp:95, speed:1.08, beam:0xfff59d, locked:false },
+      { id:"majin_vegeta", name:"Majin Vegeta (SSJ2)", aura:0xffd54f, suit:0x1565c0, hp:100, speed:1.10, beam:0xffee58, locked:false },
+      { id:"piccolo", name:"Piccolo", aura:0xe8f5e9, suit:0x4a148c, hp:100, speed:1.02, beam:0xffeb3b, locked:false },
+      { id:"krillin", name:"Krilin", aura:0xffffff, suit:0xf57c00, hp:85, speed:1.06, beam:0x4fc3f7, locked:false },
+      { id:"tien", name:"Tenshinhan", aura:0xfff9c4, suit:0x2e7d32, hp:90, speed:1.04, beam:0xffee58, locked:false },
+      { id:"shin", name:"Shin", aura:0xe1bee7, suit:0x283593, hp:90, speed:1.06, beam:0xce93d8, locked:false },
+      { id:"zarbon", name:"Zarbon", aura:0x80deea, suit:0x1e88e5, hp:90, speed:1.05, beam:0x80deea, locked:false },
+      { id:"recoome", name:"Recoome", aura:0xffab91, suit:0x37474f, hp:110, speed:0.90, beam:0xff7043, locked:false },
+      { id:"ginyu", name:"Ginyu", aura:0xce93d8, suit:0x6a1b9a, hp:95, speed:1.03, beam:0xab47bc, locked:false },
+      { id:"frieza", name:"Freezer (Forma Original)", aura:0xe1bee7, suit:0xf5f5f5, hp:95, speed:1.14, beam:0xba68c8, locked:false },
+      { id:"android_16", name:"Androide 16", aura:0xa5d6a7, suit:0x2e7d32, hp:120, speed:0.85, beam:0x66bb6a, locked:false },
+      { id:"android_18", name:"Androide 18", aura:0x90caf9, suit:0x1976d2, hp:95, speed:1.10, beam:0x42a5f5, locked:false },
+      { id:"cell", name:"Cell Perfecto", aura:0xfff176, suit:0x1b5e20, hp:105, speed:1.08, beam:0x4fc3f7, locked:false },
+      { id:"dabura", name:"Dabra", aura:0xff8a65, suit:0x8e24aa, hp:100, speed:1.00, beam:0xff5722, locked:false },
+      { id:"fat_buu", name:"Boo Inocente", aura:0xf48fb1, suit:0xf8bbd0, hp:115, speed:0.92, beam:0xf06292, locked:false },
+      { id:"super_buu", name:"Boo Malvado", aura:0xf48fb1, suit:0xec407a, hp:110, speed:1.06, beam:0xe91e63, locked:false },
+      { id:"kid_goku", name:"Son Goku (Niño)", aura:0xffffff, suit:0x1e88e5, hp:85, speed:1.12, beam:0x4fc3f7, locked:true },
+      { id:"roshi", name:"Kame-Sen'nin", aura:0xffffff, suit:0xe65100, hp:85, speed:0.94, beam:0x4fc3f7, locked:true },
+      { id:"mr_satan", name:"Mr. Satán", aura:0xffe0b2, suit:0x5d4037, hp:80, speed:0.96, beam:0xffcc80, locked:true },
+      { id:"goku_ssj3", name:"Son Goku (SSJ3)", aura:0xffd600, suit:0xff6d00, hp:110, speed:1.16, beam:0x4fc3f7, locked:true },
+      { id:"gogeta_ssj", name:"Gogeta (SSJ)", aura:0xffea00, suit:0x263238, hp:115, speed:1.20, beam:0x80d8ff, locked:true }
     ];
 
     let mode = "1v1";
     let secretsUnlocked = false;
     let activeSlot = 0;
     const picks = [ROSTER[0], ROSTER[7], ROSTER[1], ROSTER[18]];
-    const hex = (n) => "#" + n.toString(16).padStart(6, "0");
+
+    const hex = n => "#" + n.toString(16).padStart(6, "0");
 
     function renderMenu() {
-      const slotLabels = mode === "1v1" ? ["Tú", "Rival 1"] : ["Tú", "Rival 1", "Aliado IA", "Rival 2"];
-      if (activeSlot >= slotLabels.length) activeSlot = 0;
+      const labels = mode === "1v1"
+        ? ["Tú", "Rival 1"]
+        : ["Tú", "Rival 1", "Aliado IA", "Rival 2"];
 
-      const slotsEl = document.getElementById("slots");
-      slotsEl.innerHTML = "";
-      slotLabels.forEach((label, idx) => {
+      if (activeSlot >= labels.length) activeSlot = 0;
+
+      const slots = document.getElementById("slots");
+      slots.innerHTML = "";
+
+      labels.forEach((label, i) => {
         const div = document.createElement("div");
-        div.className = "slot" + (activeSlot === idx ? " active" : "");
-        div.textContent = `${label}: ${picks[idx].name}`;
-        div.onclick = () => { activeSlot = idx; renderMenu(); };
-        slotsEl.appendChild(div);
+        div.className = "slot" + (activeSlot === i ? " active" : "");
+        div.textContent = `${label}: ${picks[i].name}`;
+        div.onclick = () => {
+          activeSlot = i;
+          renderMenu();
+        };
+        slots.appendChild(div);
       });
 
       const grid = document.getElementById("rosterGrid");
       grid.innerHTML = "";
-      ROSTER.filter((f) => secretsUnlocked || !f.locked).forEach((f) => {
+
+      ROSTER.filter(f => secretsUnlocked || !f.locked).forEach(f => {
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `<div class="swatch" style="background:linear-gradient(${hex(f.aura)},${hex(f.suit)})"></div><div><b>${f.name}</b><br>HP ${f.hp} · VEL ${Math.round(f.speed * 100)}</div>`;
+        card.innerHTML = `
+          <div class="swatch" style="background:linear-gradient(${hex(f.aura)},${hex(f.suit)})"></div>
+          <div><b>${f.name}</b><br>HP ${f.hp} · VEL ${Math.round(f.speed * 100)}</div>
+        `;
+
         card.onclick = () => {
           picks[activeSlot] = f;
-          activeSlot = (activeSlot + 1) % slotLabels.length;
+          activeSlot = (activeSlot + 1) % labels.length;
           renderMenu();
         };
+
         grid.appendChild(card);
       });
     }
@@ -239,30 +480,40 @@
       document.getElementById("mode2v2").classList.remove("active");
       renderMenu();
     };
+
     document.getElementById("mode2v2").onclick = () => {
       mode = "2v2";
       document.getElementById("mode2v2").classList.add("active");
       document.getElementById("mode1v1").classList.remove("active");
       renderMenu();
     };
-    document.getElementById("unlockBtn").onclick = (e) => {
+
+    document.getElementById("unlockBtn").onclick = e => {
       secretsUnlocked = true;
       e.target.textContent = "5 ocultos activos";
       e.target.disabled = true;
       renderMenu();
     };
+
     renderMenu();
 
     let engine = null;
+
     function initEngine() {
       if (engine) return engine;
+
       if (typeof THREE === "undefined") {
         showErr("No cargó Three.js. Revisá tu conexión y recargá la página.");
         return null;
       }
+
       try {
         const canvas = document.getElementById("game");
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true
+        });
+
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
 
@@ -270,29 +521,51 @@
         scene.background = new THREE.Color(0x6ec6ff);
         scene.fog = new THREE.Fog(0x81d4fa, 45, 130);
 
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+        const camera = new THREE.PerspectiveCamera(
+          60,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          200
+        );
+
         scene.add(new THREE.HemisphereLight(0xffffff, 0x8d6e63, 1.15));
+
         const sun = new THREE.DirectionalLight(0xfff8e1, 1.1);
         sun.position.set(20, 40, 20);
         scene.add(sun);
 
         const ground = new THREE.Mesh(
           new THREE.CylinderGeometry(42, 46, 2, 32),
-          new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.9 })
+          new THREE.MeshStandardMaterial({
+            color: 0xc29b61,
+            roughness: 0.9
+          })
         );
+
         ground.position.y = -1;
         scene.add(ground);
 
         const pillars = [];
+
         for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2;
-          const p = new THREE.Mesh(
+          const angle = (i / 6) * Math.PI * 2;
+
+          const pillar = new THREE.Mesh(
             new THREE.BoxGeometry(2.8, 9, 2.8),
-            new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 })
+            new THREE.MeshStandardMaterial({
+              color: 0x8d6e63,
+              roughness: 0.85
+            })
           );
-          p.position.set(Math.cos(ang) * 22, 4.5, Math.sin(ang) * 22);
-          scene.add(p);
-          pillars.push(p);
+
+          pillar.position.set(
+            Math.cos(angle) * 22,
+            4.5,
+            Math.sin(angle) * 22
+          );
+
+          scene.add(pillar);
+          pillars.push(pillar);
         }
 
         window.addEventListener("resize", () => {
@@ -302,8 +575,10 @@
         });
 
         engine = { renderer, scene, camera, pillars };
+
         requestAnimationFrame(loop);
         return engine;
+
       } catch (err) {
         showErr("Error al iniciar 3D: " + err.message);
         return null;
@@ -315,14 +590,20 @@
     let running = false;
     let targetIdx = 0;
     let charging = false;
+
     const joy = { x: 0, y: 0 };
 
     function makeFighter(data, team, isPlayer, x, z) {
       const group = new THREE.Group();
+
       const body = new THREE.Mesh(
         new THREE.CylinderGeometry(0.55, 0.65, 1.8, 12),
-        new THREE.MeshStandardMaterial({ color: data.suit, roughness: 0.45 })
+        new THREE.MeshStandardMaterial({
+          color: data.suit,
+          roughness: 0.45
+        })
       );
+
       body.position.y = 1.1;
       group.add(body);
 
@@ -330,20 +611,32 @@
         new THREE.SphereGeometry(0.45, 12, 12),
         new THREE.MeshStandardMaterial({ color: 0xffdbac })
       );
+
       head.position.y = 2.4;
       group.add(head);
 
       const hair = new THREE.Mesh(
         new THREE.ConeGeometry(0.55, 0.7, 6),
-        new THREE.MeshStandardMaterial({ color: data.aura, emissive: data.aura, emissiveIntensity: 0.25 })
+        new THREE.MeshStandardMaterial({
+          color: data.aura,
+          emissive: data.aura,
+          emissiveIntensity: 0.25
+        })
       );
+
       hair.position.y = 2.9;
       group.add(hair);
 
       const aura = new THREE.Mesh(
         new THREE.SphereGeometry(1.45, 14, 14),
-        new THREE.MeshBasicMaterial({ color: data.aura, transparent: true, opacity: 0.16, depthWrite: false })
+        new THREE.MeshBasicMaterial({
+          color: data.aura,
+          transparent: true,
+          opacity: 0.16,
+          depthWrite: false
+        })
       );
+
       aura.position.y = 1.5;
       group.add(aura);
 
@@ -351,25 +644,46 @@
       engine.scene.add(group);
 
       return {
-        data, team, isPlayer, group, aura,
-        hp: data.hp, maxHp: data.hp, ki: 50,
-        cooldown: 0, aiTimer: 0.4 + Math.random() * 0.6, alive: true
+        data,
+        team,
+        isPlayer,
+        group,
+        aura,
+        hp: data.hp,
+        maxHp: data.hp,
+        ki: 50,
+        cooldown: 0,
+        aiTimer: 0.4 + Math.random() * 0.6,
+        alive: true
       };
     }
 
     function spawnBlast(from, to, isBeam) {
       const cost = isBeam ? 35 : 10;
+
       if (!from || !from.alive || !to || !to.alive || from.ki < cost) return;
+
       from.ki = Math.max(0, from.ki - cost);
+
       const mesh = new THREE.Mesh(
         new THREE.SphereGeometry(isBeam ? 0.95 : 0.36, 10, 10),
         new THREE.MeshBasicMaterial({ color: from.data.beam })
       );
-      mesh.position.copy(from.group.position).add(new THREE.Vector3(0, 1.5, 0));
-      const dir = new THREE.Vector3().subVectors(to.group.position, from.group.position).setY(0).normalize();
+
+      mesh.position.copy(from.group.position)
+        .add(new THREE.Vector3(0, 1.5, 0));
+
+      const dir = new THREE.Vector3()
+        .subVectors(to.group.position, from.group.position)
+        .setY(0)
+        .normalize();
+
       engine.scene.add(mesh);
+
       blasts.push({
-        mesh, dir, team: from.team,
+        mesh,
+        dir,
+        team: from.team,
         speed: isBeam ? 34 : 24,
         dmg: isBeam ? 22 : 7,
         radius: isBeam ? 1.8 : 1.1,
@@ -379,25 +693,35 @@
 
     function doPunch(from, to) {
       if (!from || !from.alive || !to || !to.alive || from.cooldown > 0) return;
+
       from.cooldown = 0.42;
+
       if (from.group.position.distanceTo(to.group.position) <= 4.3) {
         to.hp = Math.max(0, to.hp - 8);
         from.ki = Math.min(100, from.ki + 8);
-        const push = new THREE.Vector3().subVectors(to.group.position, from.group.position).normalize();
+
+        const push = new THREE.Vector3()
+          .subVectors(to.group.position, from.group.position)
+          .normalize();
+
         to.group.position.addScaledVector(push, 1.4);
       }
     }
 
     function startMatch() {
       if (!initEngine()) return;
-      fighters.forEach((f) => engine.scene.remove(f.group));
-      blasts.forEach((b) => engine.scene.remove(b.mesh));
+
+      fighters.forEach(f => engine.scene.remove(f.group));
+      blasts.forEach(b => engine.scene.remove(b.mesh));
+
       fighters = [];
       blasts = [];
-      engine.pillars.forEach((p) => { p.visible = true; });
+
+      engine.pillars.forEach(p => p.visible = true);
 
       fighters.push(makeFighter(picks[0], 0, true, -6, 8));
       fighters.push(makeFighter(picks[1], 1, false, 6, -8));
+
       if (mode === "2v2") {
         fighters.push(makeFighter(picks[2], 0, false, -11, 10));
         fighters.push(makeFighter(picks[3], 1, false, 11, -10));
@@ -405,29 +729,42 @@
 
       targetIdx = 0;
       running = true;
+      charging = false;
+      joy.x = 0;
+      joy.y = 0;
+
       document.getElementById("menu").style.display = "none";
       document.getElementById("result").style.display = "none";
       document.getElementById("hud").style.display = "flex";
       document.getElementById("controls").style.display = "block";
       document.getElementById("exitBtn").style.display = "block";
-      document.getElementById("btnTarget").style.display = mode === "2v2" ? "flex" : "none";
+
+      document.getElementById("btnTarget").style.display =
+        mode === "2v2" ? "flex" : "none";
+
       updateHud();
     }
 
     document.getElementById("startBtn").onclick = startMatch;
     document.getElementById("rematchBtn").onclick = startMatch;
+
     const goMenu = () => {
       running = false;
+      charging = false;
+
       document.getElementById("hud").style.display = "none";
       document.getElementById("controls").style.display = "none";
       document.getElementById("exitBtn").style.display = "none";
       document.getElementById("result").style.display = "none";
       document.getElementById("menu").style.display = "flex";
     };
+
     document.getElementById("exitBtn").onclick = goMenu;
     document.getElementById("backMenuBtn").onclick = goMenu;
 
-    const getEnemies = (team) => fighters.filter((f) => f.team !== team && f.alive);
+    const getEnemies = team =>
+      fighters.filter(f => f.team !== team && f.alive);
+
     const getPlayerTarget = () => {
       const enemies = getEnemies(0);
       return enemies.length ? enemies[targetIdx % enemies.length] : null;
@@ -436,65 +773,131 @@
     function updateHud() {
       const blue = document.getElementById("teamBlue");
       const red = document.getElementById("teamRed");
+
       blue.innerHTML = "";
       red.innerHTML = "";
-      fighters.forEach((f) => {
+
+      fighters.forEach(f => {
         const box = document.createElement("div");
         box.className = "bar-box";
+
         const hpPct = Math.round((f.hp / f.maxHp) * 100);
         const kiPct = Math.round(f.ki);
+
         box.innerHTML = `
-          <div class="bar-name"><span>${f.data.name}</span><span>${hpPct}%</span></div>
-          <div class="track"><div class="hp-fill ${f.team === 1 ? "enemy" : ""}" style="width:${hpPct}%"></div></div>
-          <div class="track"><div class="ki-fill" style="width:${kiPct}%"></div></div>
+          <div class="bar-name">
+            <span>${f.data.name}</span>
+            <span>${hpPct}%</span>
+          </div>
+          <div class="track">
+            <div class="hp-fill ${f.team === 1 ? "enemy" : ""}" style="width:${hpPct}%"></div>
+          </div>
+          <div class="track">
+            <div class="ki-fill" style="width:${kiPct}%"></div>
+          </div>
         `;
+
         (f.team === 0 ? blue : red).appendChild(box);
       });
     }
 
     const joyZone = document.getElementById("joyZone");
     const joyKnob = document.getElementById("joyKnob");
+
     function setJoy(clientX, clientY) {
       const r = joyZone.getBoundingClientRect();
+
       const dx = clientX - (r.left + r.width / 2);
       const dy = clientY - (r.top + r.height / 2);
+
       const max = 38;
       const len = Math.min(max, Math.hypot(dx, dy));
-      const ang = Math.atan2(dy, dx);
-      joy.x = (Math.cos(ang) * len) / max;
-      joy.y = (Math.sin(ang) * len) / max;
-      joyKnob.style.left = `${37 + Math.cos(ang) * len}px`;
-      joyKnob.style.top = `${37 + Math.sin(ang) * len}px`;
+      const angle = Math.atan2(dy, dx);
+
+      joy.x = Math.cos(angle) * len / max;
+      joy.y = Math.sin(angle) * len / max;
+
+      joyKnob.style.left = `${37 + Math.cos(angle) * len}px`;
+      joyKnob.style.top = `${37 + Math.sin(angle) * len}px`;
     }
-    joyZone.addEventListener("touchstart", (e) => { e.preventDefault(); setJoy(e.touches[0].clientX, e.touches[0].clientY); });
-    joyZone.addEventListener("touchmove", (e) => { e.preventDefault(); setJoy(e.touches[0].clientX, e.touches[0].clientY); });
+
+    joyZone.addEventListener("touchstart", e => {
+      e.preventDefault();
+      setJoy(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+
+    joyZone.addEventListener("touchmove", e => {
+      e.preventDefault();
+      setJoy(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+
     joyZone.addEventListener("touchend", () => {
-      joy.x = 0; joy.y = 0;
-      joyKnob.style.left = "37px"; joyKnob.style.top = "37px";
+      joy.x = 0;
+      joy.y = 0;
+      joyKnob.style.left = "37px";
+      joyKnob.style.top = "37px";
     });
 
-    document.getElementById("btnPunch").addEventListener("touchstart", (e) => { e.preventDefault(); doPunch(fighters[0], getPlayerTarget()); });
-    document.getElementById("btnBlast").addEventListener("touchstart", (e) => { e.preventDefault(); spawnBlast(fighters[0], getPlayerTarget(), false); });
-    document.getElementById("btnBeam").addEventListener("touchstart", (e) => { e.preventDefault(); spawnBlast(fighters[0], getPlayerTarget(), true); });
-    document.getElementById("btnFly").addEventListener("touchstart", (e) => {
-      e.preventDefault();
+    function touchAction(id, action) {
+      document.getElementById(id).addEventListener("touchstart", e => {
+        e.preventDefault();
+        action();
+      }, { passive: false });
+    }
+
+    touchAction("btnPunch", () => {
+      doPunch(fighters[0], getPlayerTarget());
+    });
+
+    touchAction("btnBlast", () => {
+      spawnBlast(fighters[0], getPlayerTarget(), false);
+    });
+
+    touchAction("btnBeam", () => {
+      spawnBlast(fighters[0], getPlayerTarget(), true);
+    });
+
+    touchAction("btnFly", () => {
       const p = fighters[0];
       const t = getPlayerTarget();
+
       if (p && p.alive && t && p.ki >= 8) {
         p.ki -= 8;
-        const dir = new THREE.Vector3().subVectors(t.group.position, p.group.position).normalize();
+
+        const dir = new THREE.Vector3()
+          .subVectors(t.group.position, p.group.position)
+          .normalize();
+
         p.group.position.addScaledVector(dir, 5.5);
       }
     });
+
     const chargeBtn = document.getElementById("btnCharge");
-    chargeBtn.addEventListener("touchstart", (e) => { e.preventDefault(); charging = true; });
-    chargeBtn.addEventListener("touchend", () => { charging = false; });
-    document.getElementById("btnTarget").addEventListener("touchstart", (e) => { e.preventDefault(); targetIdx++; });
+
+    chargeBtn.addEventListener("touchstart", e => {
+      e.preventDefault();
+      charging = true;
+    }, { passive: false });
+
+    chargeBtn.addEventListener("touchend", () => {
+      charging = false;
+    });
+
+    chargeBtn.addEventListener("touchcancel", () => {
+      charging = false;
+    });
+
+    touchAction("btnTarget", () => {
+      targetIdx++;
+    });
 
     let last = performance.now();
+
     function loop(now) {
       requestAnimationFrame(loop);
+
       if (!engine) return;
+
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
@@ -503,11 +906,29 @@
         const target = getPlayerTarget();
 
         if (player && player.alive && target) {
-          const forward = new THREE.Vector3().subVectors(target.group.position, player.group.position).setY(0).normalize();
-          const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-          const move = new THREE.Vector3().addScaledVector(right, joy.x).addScaledVector(forward, -joy.y);
-          player.group.position.addScaledVector(move, 11 * player.data.speed * dt);
-          player.group.lookAt(target.group.position.x, 0, target.group.position.z);
+          const forward = new THREE.Vector3()
+            .subVectors(target.group.position, player.group.position)
+            .setY(0)
+            .normalize();
+
+          const right = new THREE.Vector3()
+            .crossVectors(forward, new THREE.Vector3(0, 1, 0))
+            .normalize();
+
+          const move = new THREE.Vector3()
+            .addScaledVector(right, joy.x)
+            .addScaledVector(forward, -joy.y);
+
+          player.group.position.addScaledVector(
+            move,
+            11 * player.data.speed * dt
+          );
+
+          player.group.lookAt(
+            target.group.position.x,
+            0,
+            target.group.position.z
+          );
 
           if (charging) {
             player.ki = Math.min(100, player.ki + 28 * dt);
@@ -516,20 +937,33 @@
             player.aura.material.opacity = 0.14;
           }
 
-          const camPos = player.group.position.clone().addScaledVector(forward, -8.5).add(new THREE.Vector3(0, 4.6, 0));
+          const camPos = player.group.position.clone()
+            .addScaledVector(forward, -8.5)
+            .add(new THREE.Vector3(0, 4.6, 0));
+
           engine.camera.position.lerp(camPos, 0.14);
-          engine.camera.lookAt(target.group.position.x, 1.8, target.group.position.z);
+          engine.camera.lookAt(
+            target.group.position.x,
+            1.8,
+            target.group.position.z
+          );
         }
 
-        fighters.forEach((f) => {
+        fighters.forEach(f => {
           f.cooldown = Math.max(0, f.cooldown - dt);
+
           if (f.hp <= 0 && f.alive) {
             f.alive = false;
             f.group.visible = false;
           }
+
           if (!f.alive) return;
 
-          const r = Math.hypot(f.group.position.x, f.group.position.z);
+          const r = Math.hypot(
+            f.group.position.x,
+            f.group.position.z
+          );
+
           if (r > 39) {
             f.group.position.x *= 39 / r;
             f.group.position.z *= 39 / r;
@@ -537,25 +971,46 @@
 
           if (!f.isPlayer) {
             const foe = getEnemies(f.team)[0];
+
             if (foe) {
-              f.group.lookAt(foe.group.position.x, 0, foe.group.position.z);
+              f.group.lookAt(
+                foe.group.position.x,
+                0,
+                foe.group.position.z
+              );
+
               const d = f.group.position.distanceTo(foe.group.position);
+
               if (f.ki < 30) {
                 f.ki = Math.min(100, f.ki + 22 * dt);
                 f.aura.material.opacity = 0.36;
               } else {
                 f.aura.material.opacity = 0.14;
+
                 if (d > 4.2) {
-                  const dir = new THREE.Vector3().subVectors(foe.group.position, f.group.position).normalize();
-                  f.group.position.addScaledVector(dir, 7.5 * f.data.speed * dt);
+                  const dir = new THREE.Vector3()
+                    .subVectors(foe.group.position, f.group.position)
+                    .normalize();
+
+                  f.group.position.addScaledVector(
+                    dir,
+                    7.5 * f.data.speed * dt
+                  );
                 }
               }
+
               f.aiTimer -= dt;
+
               if (f.aiTimer <= 0) {
                 f.aiTimer = 0.7 + Math.random() * 0.8;
-                if (d < 4.3) doPunch(f, foe);
-                else if (f.ki >= 35 && Math.random() < 0.35) spawnBlast(f, foe, true);
-                else spawnBlast(f, foe, false);
+
+                if (d < 4.3) {
+                  doPunch(f, foe);
+                } else if (f.ki >= 35 && Math.random() < 0.35) {
+                  spawnBlast(f, foe, true);
+                } else {
+                  spawnBlast(f, foe, false);
+                }
               }
             }
           }
@@ -563,20 +1018,27 @@
 
         for (let i = blasts.length - 1; i >= 0; i--) {
           const b = blasts[i];
+
           b.life -= dt;
           b.mesh.position.addScaledVector(b.dir, b.speed * dt);
+
           let hit = b.life <= 0;
 
-          engine.pillars.forEach((p) => {
-            if (p.visible && p.position.distanceTo(b.mesh.position) < 2.2) {
+          engine.pillars.forEach(p => {
+            if (
+              p.visible &&
+              p.position.distanceTo(b.mesh.position) < 2.2
+            ) {
               p.visible = false;
               hit = true;
             }
           });
 
-          fighters.forEach((f) => {
+          fighters.forEach(f => {
             if (!hit && f.alive && f.team !== b.team) {
-              const center = f.group.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+              const center = f.group.position.clone()
+                .add(new THREE.Vector3(0, 1.5, 0));
+
               if (center.distanceTo(b.mesh.position) < b.radius) {
                 f.hp = Math.max(0, f.hp - b.dmg);
                 hit = true;
@@ -592,11 +1054,20 @@
 
         updateHud();
 
-        const blueAlive = fighters.some((f) => f.team === 0 && f.alive);
-        const redAlive = fighters.some((f) => f.team === 1 && f.alive);
+        const blueAlive = fighters.some(
+          f => f.team === 0 && f.alive
+        );
+
+        const redAlive = fighters.some(
+          f => f.team === 1 && f.alive
+        );
+
         if (!blueAlive || !redAlive) {
           running = false;
-          document.getElementById("resultText").textContent = blueAlive ? "¡Victoria!" : "Derrota";
+
+          document.getElementById("resultText").textContent =
+            blueAlive ? "¡Victoria!" : "Derrota";
+
           document.getElementById("result").style.display = "flex";
         }
       }
@@ -604,5 +1075,6 @@
       engine.renderer.render(engine.scene, engine.camera);
     }
   </script>
+
 </body>
 </html>
